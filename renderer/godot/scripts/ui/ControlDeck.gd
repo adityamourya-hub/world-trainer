@@ -37,8 +37,8 @@ endpoint_input.text = endpoint
 api_key_input.text = api_key
 
 func _on_save_llm_pressed() -> void:
-emit_signal("configure_llm", provider_option.get_item_text(provider_option.get_selected_id()), model_input.text, api_key_input.text, endpoint_input.text)
-set_status("LLM config saved locally.")
+	emit_signal("configure_llm", provider_option.get_item_text(provider_option.selected), model_input.text, api_key_input.text, endpoint_input.text)
+	set_status("LLM config saved locally.")
 
 func _on_plan_pressed() -> void:
 emit_signal("goal_submitted", goal_input.text)
