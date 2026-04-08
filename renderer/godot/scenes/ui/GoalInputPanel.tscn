@@ -1,0 +1,90 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/GoalInputPanel.gd" id="1_script"]
+
+[node name="GoalInputPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 560.0
+offset_bottom = 520.0
+script = ExtResource("1_script")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+text = "Natural Language Goal"
+
+[node name="Form" type="GridContainer" parent="Panel/VBox"]
+layout_mode = 2
+columns = 2
+
+[node name="RobotLabel" type="Label" parent="Panel/VBox/Form"]
+layout_mode = 2
+text = "Robot"
+
+[node name="Robot" type="OptionButton" parent="Panel/VBox/Form"]
+layout_mode = 2
+
+[node name="ProviderLabel" type="Label" parent="Panel/VBox/Form"]
+layout_mode = 2
+text = "Provider"
+
+[node name="Provider" type="OptionButton" parent="Panel/VBox/Form"]
+layout_mode = 2
+
+[node name="ModelLabel" type="Label" parent="Panel/VBox/Form"]
+layout_mode = 2
+text = "Model"
+
+[node name="Model" type="LineEdit" parent="Panel/VBox/Form"]
+layout_mode = 2
+placeholder_text = "Model for planner"
+
+[node name="GoalInput" type="TextEdit" parent="Panel/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 110)
+placeholder_text = "Describe goal in plain English..."
+
+[node name="Actions" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="Plan" type="Button" parent="Panel/VBox/Actions"]
+layout_mode = 2
+text = "Plan Goal"
+
+[node name="Demo" type="Button" parent="Panel/VBox/Actions"]
+layout_mode = 2
+text = "Start Demonstrate"
+
+[node name="DemoStop" type="Button" parent="Panel/VBox/Actions"]
+layout_mode = 2
+text = "Stop Demonstrate"
+
+[node name="Train" type="Button" parent="Panel/VBox/Actions"]
+layout_mode = 2
+text = "Train Agent"
+
+[node name="PlanPreview" type="RichTextLabel" parent="Panel/VBox"]
+layout_mode = 2
+bbcode_enabled = true
+custom_minimum_size = Vector2(0, 170)
+fit_content = true
+
+[node name="Status" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+text = ""
+
+[connection signal="pressed" from="Panel/VBox/Actions/Plan" to="." method="_on_plan_pressed"]
+[connection signal="pressed" from="Panel/VBox/Actions/Train" to="." method="_on_train_pressed"]
+[connection signal="pressed" from="Panel/VBox/Actions/Demo" to="." method="_on_demo_pressed"]
+[connection signal="pressed" from="Panel/VBox/Actions/DemoStop" to="." method="_on_demo_stop_pressed"]
