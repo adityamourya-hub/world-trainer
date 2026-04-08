@@ -1,0 +1,62 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/arena/TrainingSession.tscn" id="1_session"]
+[ext_resource type="Shader" path="res://shaders/ImaginationGhost.gdshader" id="2_ghost_shader"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0, 0.05, 0.1, 1)
+sky_horizon_color = Color(0.01, 0.01, 0.03, 1)
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_env"]
+background_mode = 2
+sky = SubResource("Sky_sky")
+tonemap_mode = 2
+glow_enabled = true
+glow_bloom = 0.35
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ghost"]
+shader = ExtResource("2_ghost_shader")
+shader_parameter/opacity = 0.5
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_robot"]
+radius = 0.6
+height = 2.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(48, 48)
+
+[node name="RendArena" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.965926, -0.258819, 0, 0.183013, 0.683013, -0.707107, 0.183013, 0.683013, 0.707107, 0, 10, 0)
+shadow_enabled = true
+
+[node name="RobotBody" type="Node3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="RobotBody"]
+mesh = SubResource("CapsuleMesh_robot")
+
+[node name="GhostBody" type="Node3D" parent="."]
+position = Vector3(1.5, 0, 2.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="GhostBody"]
+mesh = SubResource("CapsuleMesh_robot")
+material_override = SubResource("ShaderMaterial_ghost")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_floor")
+scale = Vector3(8, 1, 8)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 8, 18)
+current = true
+
+[node name="TrainingSession" parent="." instance=ExtResource("1_session")]
+robot_path = NodePath("../RobotBody")
+ghost_path = NodePath("../GhostBody")

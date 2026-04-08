@@ -1,0 +1,71 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ApiKeySetup.gd" id="1_script"]
+
+[node name="ApiKeySetup" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 440.0
+offset_bottom = 260.0
+script = ExtResource("1_script")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+text = "API Key Setup (Local Only)"
+
+[node name="Form" type="GridContainer" parent="Panel/VBox"]
+layout_mode = 2
+columns = 2
+
+[node name="ProviderLabel" type="Label" parent="Panel/VBox/Form"]
+layout_mode = 2
+text = "Provider"
+
+[node name="Provider" type="OptionButton" parent="Panel/VBox/Form"]
+layout_mode = 2
+
+[node name="ModelLabel" type="Label" parent="Panel/VBox/Form"]
+layout_mode = 2
+text = "Model"
+
+[node name="Model" type="LineEdit" parent="Panel/VBox/Form"]
+layout_mode = 2
+placeholder_text = "gpt-4.1-mini / claude-sonnet / grok-beta"
+
+[node name="EndpointLabel" type="Label" parent="Panel/VBox/Form"]
+layout_mode = 2
+text = "Custom Endpoint"
+
+[node name="Endpoint" type="LineEdit" parent="Panel/VBox/Form"]
+layout_mode = 2
+placeholder_text = "https://api.provider.com/v1"
+
+[node name="ApiKeyLabel" type="Label" parent="Panel/VBox/Form"]
+layout_mode = 2
+text = "API Key"
+
+[node name="ApiKey" type="LineEdit" parent="Panel/VBox/Form"]
+layout_mode = 2
+secret = true
+placeholder_text = "sk-..."
+
+[node name="Save" type="Button" parent="Panel/VBox"]
+layout_mode = 2
+text = "Save Locally"
+
+[node name="Status" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+text = ""
+
+[connection signal="pressed" from="Panel/VBox/Save" to="." method="_on_save_pressed"]
