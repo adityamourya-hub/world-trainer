@@ -1,0 +1,26 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "truthforge-sim"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "TruthForgePlaceholder",
+      "extras": {
+        "world_id": "70096c07ce2eac02",
+        "prompt": "Death Star trench at night with red laser fire",
+        "seed": 4201337,
+        "lensing_strength": 0.2,
+        "topological_voids": 8
+      }
+    }
+  ]
+}

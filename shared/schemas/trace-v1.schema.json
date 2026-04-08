@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trace-v1.schema.json",
+  "title": "Trace Contract v1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "version",
+    "seed",
+    "frames",
+    "tieCount",
+    "trace"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "frames": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tieCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "trace": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TraceFrame"
+      }
+    }
+  },
+  "$defs": {
+    "Vec3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        }
+      }
+    },
+    "XWingState": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "position",
+        "shields",
+        "hull",
+        "destroyed"
+      ],
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "shields": {
+          "type": "number"
+        },
+        "hull": {
+          "type": "number"
+        },
+        "destroyed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "TieState": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "position",
+        "hull",
+        "destroyed"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "position": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "hull": {
+          "type": "number"
+        },
+        "destroyed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "TorpedoState": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "position",
+        "ownerId"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "position": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "ownerId": {
+          "type": "integer"
+        }
+      }
+    },
+    "ObstacleState": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "position",
+        "radius"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "position": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "TraceFrame": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "frame",
+        "xwing",
+        "ties",
+        "torpedoes",
+        "obstacles"
+      ],
+      "properties": {
+        "frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "xwing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/XWingState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TieState"
+          }
+        },
+        "torpedoes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TorpedoState"
+          }
+        },
+        "obstacles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObstacleState"
+          }
+        }
+      }
+    }
+  }
+}

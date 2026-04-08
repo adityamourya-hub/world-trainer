@@ -1,0 +1,49 @@
+{
+  "name": "truth-engien",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fresh and simplified workspace for Truth Engine runtime development.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "demo:kernel": "tsx src/examples/kernel-demo.ts",
+    "demo:relay": "tsx src/examples/prove-relay-demo.ts",
+    "demo:engine": "tsx src/examples/engine-demo.ts",
+    "demo:go-bridge": "cd go && go run ./cmd/physics-bridge",
+    "parity": "ts-node src/index.ts --mode=parity",
+    "starwars:trench": "ts-node src/index.ts --mode=starwars-trench --frames=1800 --tie-count=5 --seed=42",
+    "starwars:trench:parity": "ts-node src/index.ts --mode=starwars-trench --frames=1800 --tie-count=5 --seed=42 --compare-ts-go --sign-hashes=hmac --snapshot-file=artifacts/trench-signed-snapshot.json",
+    "starwars:trench:trace": "ts-node src/index.ts --mode=starwars-trench --frames=1800 --tie-count=5 --seed=42 --trace-file=artifacts/trench-trace.json",
+    "starwars:trench:visual": "npm run starwars:trench:trace && tsx src/examples/serve-trench-visual-test.ts",
+    "worldgen:help": "python3 tools/truth-worldgen/truth_worldgen.py --help",
+    "worldgen:fast:simulate": "python3 tools/truth-worldgen/truth_worldgen.py --fast --simulate --prompt \"Death Star trench at night with red laser fire\" --seed 4201337 --output artifacts/worlds",
+    "truthforge:help": "python3 tools/truthforge/truthforge.py --help",
+    "truthforge:simulate": "python3 tools/truthforge/truthforge.py --prompt \"Death Star trench at night with red laser fire\" --seed 4201337 --provider mock --simulate --output artifacts/worlds",
+    "truthforge:skt:simulate": "python3 tools/truthforge/truthforge.py --skt-file tools/truthforge/sample.skt --seed 4201337 --provider mock --simulate --output artifacts/worlds",
+    "foundry:demo": "ts-node src/index.ts --mode=foundry:demo --seeds=5",
+    "foundry:demo:agents": "ts-node src/index.ts --mode=foundry:demo --seeds=5 --agents=enabled",
+    "foundry:demo:view": "cd ../renderer && node server.js",
+    "game:swarm-commander": "ts-node src/examples/swarm-commander-game.ts",
+    "game:swarm-commander:view": "cd ../../the-rend && npm run renderer:serve",
+    "robowar:demo": "tsx src/examples/robowar-rl-demo.ts",
+    "robowar:bridge": "ts-node src/rl/robowar_bridge.ts",
+    "robowar:python": "python3 tools/rl/truthforge_war_rl.py",
+    "test:sensor-actuation-loop": "tsx src/tests/sensor-actuation-loop.ts",
+    "test:full-game-engine-loop": "tsx src/tests/full-game-engine-loop.ts",
+    "test:parity-signing": "tsx src/tests/per-frame-signing-tamper.ts",
+    "test:trench-parity-signing": "tsx src/tests/trench-run-parity-signing.ts",
+    "test:deterministic-replay": "tsx src/tests/deterministic-replay.ts",
+    "verify:phase2": "npm run typecheck && npm run build && npm run test:deterministic-replay",
+    "verify:standalone": "npm run typecheck && npm run demo:kernel && npm run demo:relay && (cd go && go test ./... && go run ./cmd/truth-engien)"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^22.15.2",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "fs-extra": "^11.3.4"
+  }
+}

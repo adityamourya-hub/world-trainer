@@ -1,0 +1,19 @@
+{
+    "name": "Figure-01",
+    "version": "1.0",
+    "physics": {
+        "mass": 70.0,
+        "dof": 28,
+        "actuator_type": "torque"
+    },
+    "sensors": {
+        "imu": { "update_rate": 200, "noise": 0.001 },
+        "lidar": { "beams": 32, "max_range": 200 },
+        "camera": { "resolution": [8, 8], "type": "depth" }
+    },
+    "default_joint_positions": {
+        "waist": 0.0,
+        "knee_l": 0.4,
+        "knee_r": 0.4
+    }
+}

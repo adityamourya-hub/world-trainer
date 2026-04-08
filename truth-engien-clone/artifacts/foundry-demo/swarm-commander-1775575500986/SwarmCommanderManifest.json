@@ -1,0 +1,19 @@
+{
+  "score": 2940,
+  "combo": 1,
+  "achievements": [
+    "Flawless Execution"
+  ],
+  "verification": "PARITY PASS | SIGNATURE VALID",
+  "tracePath": "artifacts/foundry-demo/swarm-commander-1775575500986/SwarmCommanderTrace.json",
+  "manifestPath": "artifacts/foundry-demo/swarm-commander-1775575500986/SwarmCommanderManifest.json",
+  "finalState": {
+    "frame": 480,
+    "destroyedEnemies": 0,
+    "objectiveProgress": 100,
+    "formationBonus": 0,
+    "parityHash": "c5611d0fb23738520791d88cc73fd7a83423b6419b8d9e551d583875d8a514bb",
+    "swarmHealth": 0
+  },
+  "commandsIssued": 5
+}

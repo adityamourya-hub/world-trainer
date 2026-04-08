@@ -1,0 +1,103 @@
+{
+  "world_id": "6ef02d1ab775ff15",
+  "seed": 4201337,
+  "prompt": "skt-driven-world",
+  "input": {
+    "skt_file": "tools/truthforge/sample.skt",
+    "boundary_rules": {
+      "avastha": [
+        {
+          "seed": 4201337,
+          "\u0932\u0947\u0902\u0938": 0.8
+        }
+      ],
+      "gati": [],
+      "sangharsha": [],
+      "vibhaga": [
+        {
+          "seed": 4201337,
+          "\u0938\u0902\u0916\u094d\u092f\u093e": 12
+        }
+      ],
+      "mapana": [
+        {
+          "seed": 4201337,
+          "excitation": 0.35
+        }
+      ]
+    },
+    "boundary_controls": {
+      "prompt": "skt-driven-world",
+      "lensing_strength": 0.8,
+      "topological_voids": 12,
+      "field_excitation": 0.35,
+      "rules": {
+        "avastha": [
+          {
+            "seed": 4201337,
+            "\u0932\u0947\u0902\u0938": 0.8
+          }
+        ],
+        "gati": [],
+        "sangharsha": [],
+        "vibhaga": [
+          {
+            "seed": 4201337,
+            "\u0938\u0902\u0916\u094d\u092f\u093e": 12
+          }
+        ],
+        "mapana": [
+          {
+            "seed": 4201337,
+            "excitation": 0.35
+          }
+        ]
+      }
+    }
+  },
+  "pipeline": {
+    "text_to_3d": {
+      "provider": "mock",
+      "mesh_hint": "mesh_hint_mock_4201337",
+      "mesh_url": null,
+      "simulated": true
+    },
+    "comfyui": {
+      "ran": false,
+      "simulated": true,
+      "workflow": null,
+      "maps": {
+        "depth": "/Users/adi/game.testing/truth-engien-clone/artifacts/worlds/6ef02d1ab775ff15_maps/depth.exr",
+        "normal": "/Users/adi/game.testing/truth-engien-clone/artifacts/worlds/6ef02d1ab775ff15_maps/normal.exr",
+        "emission": "/Users/adi/game.testing/truth-engien-clone/artifacts/worlds/6ef02d1ab775ff15_maps/emission.exr"
+      }
+    },
+    "topological_holographic_postprocess": {
+      "signature": "aa028da695dc981d",
+      "betti_numbers": {
+        "b0": 3,
+        "b1": 12,
+        "b2": 4
+      },
+      "holographic_lensing_strength": 0.8,
+      "field_excitation": 0.35,
+      "backend": "deterministic-fallback"
+    },
+    "physics_bake": {
+      "ran": false,
+      "simulated": true,
+      "collision_meshes": [
+        "6ef02d1ab775ff15_collision_0",
+        "6ef02d1ab775ff15_collision_1"
+      ],
+      "field_textures": [
+        "6ef02d1ab775ff15_field_density",
+        "6ef02d1ab775ff15_field_emission"
+      ]
+    }
+  },
+  "runtime": {
+    "target": "Truth Engine Runtime (CinematicVFXRenderer + Go physics)"
+  },
+  "generated_at": 1775571987
+}

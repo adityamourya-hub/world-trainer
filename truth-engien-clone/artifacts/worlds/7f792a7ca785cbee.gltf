@@ -1,0 +1,25 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "truth-worldgen-sim"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "PlaceholderWorld",
+      "extras": {
+        "world_id": "7f792a7ca785cbee",
+        "prompt": "Death Star trench at night with red laser fire",
+        "seed": 4201337,
+        "mode": "fast"
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: radial-gradient(circle at top, #0b1224, #02050d 60%);
+  color: #e4ecff;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#view {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: linear-gradient(180deg, rgba(7, 13, 28, 1) 0%, rgba(3, 6, 13, 1) 70%);
+}
+
+#hud {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: grid;
+  gap: 8px;
+  z-index: 20;
+}
+
+.pill {
+  display: inline-block;
+  padding: 7px 10px;
+  border: 1px solid rgba(120, 160, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(9, 18, 40, 0.74);
+  backdrop-filter: blur(3px);
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+
+#verification {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: min(340px, 90vw);
+  border: 2px solid rgba(68, 255, 166, 0.7);
+  border-radius: 12px;
+  background: rgba(5, 28, 18, 0.84);
+  padding: 12px;
+  z-index: 25;
+}
+
+#verification h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  letter-spacing: 0.6px;
+}
+
+#verification p {
+  margin: 5px 0;
+  font-size: 12px;
+}
+
+#statusBadge {
+  font-weight: 700;
+}
+
+#errorBanner {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24px;
+  background: rgba(90, 10, 10, 0.95);
+  border: 1px solid #ff6262;
+  color: #ffe3e3;
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: none;
+  z-index: 30;
+}

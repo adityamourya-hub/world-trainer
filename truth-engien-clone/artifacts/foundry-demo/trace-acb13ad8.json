@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "seed": 2897296088,
+  "frameCount": 1800,
+  "agentsEnabled": true,
+  "destroyedEnemies": 0,
+  "objectiveProgress": 1,
+  "tieSurvivors": 8
+}

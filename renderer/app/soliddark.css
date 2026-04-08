@@ -1,0 +1,189 @@
+/* renderer/app/soliddark.css — SOVEREIGN INTERFACE SUBSTRATE */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+:root {
+  --obsidian: #050508;
+  --plasma: #00F0FF;
+  --gold: #FFD700;
+  --molten: #FF4D00;
+  --emerald: #00FF88;
+  --text-primary: #E0E0E0;
+  --font-main: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --coherence: 0.88;
+}
+
+body {
+  margin: 0;
+  background-color: var(--obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* THE COLLAPSE CHAMBER (Main Viewport) */
+#app {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: radial-gradient(circle at center, #0A1A1A 0%, var(--obsidian) 100%);
+}
+
+#app::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0,240,255,0.03) 0px, transparent 2px);
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* TRIADIC HUD — SOVEREIGN OVERLAY */
+.sovereign-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 40px;
+}
+
+/* TOP BAR — COHERENCE HEARTBEAT */
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: auto;
+}
+
+.identity-cluster {
+  display: flex;
+  flex-direction: column;
+}
+
+.logo-sovereign {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--plasma);
+  text-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+}
+
+.status-ring {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 10px var(--emerald);
+  animation: pulse 2s infinite;
+  display: inline-block;
+  margin-right: 10px;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  50% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.6; }
+}
+
+/* ENTROPY WATERFALL PANEL */
+.entropy-panel {
+  position: absolute;
+  right: 40px;
+  top: 120px;
+  width: 240px;
+  background: rgba(10, 10, 15, 0.8);
+  border-left: 1px solid var(--plasma);
+  padding: 20px;
+  backdrop-filter: blur(20px);
+}
+
+.panel-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--plasma);
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+}
+
+/* GOKU LOGS — NEURONAL FEED */
+.neuronal-feed {
+  position: absolute;
+  bottom: 140px;
+  left: 40px;
+  width: 400px;
+  height: 200px;
+  overflow: hidden;
+  mask-image: linear-gradient(to top, black 80%, transparent 100%);
+}
+
+.feed-entry {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  margin-bottom: 6px;
+  color: var(--emerald);
+  border-left: 2px solid var(--emerald);
+  padding-left: 12px;
+  opacity: 0.8;
+}
+
+/* ARENA CONTROLS — SACRED GEOMETRY BUTTONS */
+.control-deck {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 20px;
+  pointer-events: auto;
+}
+
+.btn-sovereign {
+  background: transparent;
+  color: var(--plasma);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  padding: 12px 24px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  letter-spacing: 1px;
+}
+
+.btn-sovereign:hover {
+  background: var(--plasma);
+  color: var(--obsidian);
+  box-shadow: 0 0 40px rgba(0, 240, 255, 0.4);
+}
+
+/* HUD PILLS */
+.hud-cluster {
+  position: absolute;
+  top: 120px;
+  left: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.pill-sovereign {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pill-label {
+  font-size: 10px;
+  opacity: 0.5;
+  text-transform: uppercase;
+}
+
+.pill-value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--gold);
+}

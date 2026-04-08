@@ -1,0 +1,221 @@
+/* renderer/app/soliddark.css — INDUSTRIAL GRADE AESTHETIC */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg-color: #050508;
+  --surface: #0a0a0f;
+  --accent: #00ff88;
+  --accent-dim: rgba(0, 255, 136, 0.15);
+  --cyan: #00f2ff;
+  --red: #ff3e3e;
+  --text-main: #76ffd0;
+  --border: #1a2a22;
+  --font: 'JetBrains Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: var(--font);
+  overflow: hidden;
+  user-select: none;
+}
+
+#app {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+}
+
+/* SOLID HUD LAYOUT */
+.solid-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.logo {
+  font-weight: 700;
+  letter-spacing: 2px;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.version {
+  font-size: 10px;
+  vertical-align: super;
+  margin-left: 4px;
+  opacity: 0.6;
+}
+
+.status-pill {
+  padding: 4px 12px;
+  border: 1px solid var(--accent);
+  background: var(--accent-dim);
+  border-radius: 4px;
+  font-size: 11px;
+  text-shadow: 0 0 10px var(--accent);
+}
+
+.data-pill {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+/* TELEMETRY */
+.telemetry {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tele-pill {
+  font-size: 11px;
+  opacity: 0.7;
+  border-left: 2px solid var(--border);
+  padding-left: 8px;
+}
+
+/* LOG PANEL */
+.log-panel {
+  position: absolute;
+  bottom: 120px;
+  left: 20px;
+  width: 320px;
+  height: 180px;
+  overflow-y: hidden;
+  pointer-events: auto;
+  mask-image: linear-gradient(to top, black 80%, transparent 100%);
+}
+
+.log-entry {
+  font-size: 11px;
+  margin-bottom: 4px;
+  color: var(--cyan);
+  white-space: nowrap;
+  animation: log-slide 0.3s ease-out;
+}
+
+@keyframes log-slide {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* COMMAND DECK */
+.command-deck {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 10px;
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+}
+
+.command-deck button {
+  background: #000;
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+  font-family: var(--font);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 4px;
+}
+
+.command-deck button:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  box-shadow: 0 0 15px var(--accent-dim);
+}
+
+.command-deck button .key {
+  color: var(--accent);
+  margin-right: 8px;
+  opacity: 0.6;
+}
+
+/* TIMELINE */
+.timeline {
+  position: absolute;
+  bottom: 90px;
+  width: 400px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#scrubber {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.timeline-labels {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 10px;
+  margin-top: 4px;
+  opacity: 0.5;
+}
+
+/* SCANLINES OVERLAY */
+.glitch-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 500;
+  background: linear-gradient(transparent 50%, rgba(0, 0, 0, 0.05) 50%);
+  background-size: 100% 4px;
+  opacity: 0.4;
+}
+
+.error-banner {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 24px;
+  font-weight: 700;
+  display: none;
+  text-shadow: 0 0 20px currentColor;
+}

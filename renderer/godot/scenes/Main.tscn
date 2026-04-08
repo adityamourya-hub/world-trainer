@@ -1,0 +1,39 @@
+[gd_scene load_steps=4 format=3 uid="uid://c1h2b3a4b5c6"]
+
+[ext_resource type="Script" path="res://scripts/ReplayManager.gd" id="1_r2s3t"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0, 0.05, 0.1, 1)
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_env"]
+background_mode = 2
+sky = SubResource("Sky_sky")
+tonemap_mode = 2
+glow_enabled = true
+glow_bloom = 0.5
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_r2s3t")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 10, 0)
+shadow_enabled = true
+
+[node name="XWing" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_xw")
+
+[node name="TIEs" type="Node3D" parent="."]
+
+[node name="Torpedoes" type="Node3D" parent="."]
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 15, 30)
+current = true

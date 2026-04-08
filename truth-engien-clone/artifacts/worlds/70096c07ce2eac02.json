@@ -1,0 +1,73 @@
+{
+  "world_id": "70096c07ce2eac02",
+  "seed": 4201337,
+  "prompt": "Death Star trench at night with red laser fire",
+  "input": {
+    "skt_file": null,
+    "boundary_rules": {
+      "avastha": [],
+      "gati": [],
+      "sangharsha": [],
+      "vibhaga": [],
+      "mapana": []
+    },
+    "boundary_controls": {
+      "prompt": "Death Star trench at night with red laser fire",
+      "lensing_strength": 0.2,
+      "topological_voids": 8,
+      "field_excitation": 0.15,
+      "rules": {
+        "avastha": [],
+        "gati": [],
+        "sangharsha": [],
+        "vibhaga": [],
+        "mapana": []
+      }
+    }
+  },
+  "pipeline": {
+    "text_to_3d": {
+      "provider": "mock",
+      "mesh_hint": "mesh_hint_mock_4201337",
+      "mesh_url": null,
+      "simulated": true
+    },
+    "comfyui": {
+      "ran": false,
+      "simulated": true,
+      "workflow": null,
+      "maps": {
+        "depth": "/Users/adi/game.testing/truth-engien-clone/artifacts/worlds/70096c07ce2eac02_maps/depth.exr",
+        "normal": "/Users/adi/game.testing/truth-engien-clone/artifacts/worlds/70096c07ce2eac02_maps/normal.exr",
+        "emission": "/Users/adi/game.testing/truth-engien-clone/artifacts/worlds/70096c07ce2eac02_maps/emission.exr"
+      }
+    },
+    "topological_holographic_postprocess": {
+      "signature": "555ec3abab82b0c9",
+      "betti_numbers": {
+        "b0": 3,
+        "b1": 8,
+        "b2": 0
+      },
+      "holographic_lensing_strength": 0.2,
+      "field_excitation": 0.15,
+      "backend": "deterministic-fallback"
+    },
+    "physics_bake": {
+      "ran": false,
+      "simulated": true,
+      "collision_meshes": [
+        "70096c07ce2eac02_collision_0",
+        "70096c07ce2eac02_collision_1"
+      ],
+      "field_textures": [
+        "70096c07ce2eac02_field_density",
+        "70096c07ce2eac02_field_emission"
+      ]
+    }
+  },
+  "runtime": {
+    "target": "Truth Engine Runtime (CinematicVFXRenderer + Go physics)"
+  },
+  "generated_at": 1775571987
+}

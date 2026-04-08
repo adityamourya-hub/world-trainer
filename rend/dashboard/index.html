@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Rend Replay Viewer</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/soliddark.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="view"></canvas>
+
+      <div id="dashboard">
+        <div class="gate-pipeline">
+          <div id="step-K" class="pipeline-step active">K</div>
+          <div id="step-S" class="pipeline-step">S</div>
+          <div id="step-E" class="pipeline-step">E</div>
+          <div id="step-A" class="pipeline-step">A</div>
+        </div>
+        
+        <div id="goku-logs" class="log-panel">
+          <div class="log-entry goku">[GOKU] Establishing SolidDark downlink...</div>
+        </div>
+
+        <div id="hud">
+          <div id="framePill">FRAME: -</div>
+          <div id="xwingPill">X-WING: -</div>
+          <div id="tiesPill">TIE: -</div>
+          <div id="torpsPill">TORP: -</div>
+        </div>
+      </div>
+
+      <div class="glitch-overlay"></div>
+
+      <div id="errorBanner"></div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "world_id": "7f792a7ca785cbee",
+  "prompt": "Death Star trench at night with red laser fire",
+  "seed": 4201337,
+  "mode": "fast",
+  "generated_at": 1775571987,
+  "physics_tags": [
+    "trench",
+    "destructible",
+    "procedural"
+  ],
+  "spawn_points": [
+    {
+      "x": 0.0,
+      "y": 50.0,
+      "z": -500.0
+    }
+  ],
+  "source": {
+    "mesh_hint": "mesh_hint_4201337"
+  }
+}

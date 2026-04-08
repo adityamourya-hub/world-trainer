@@ -1,0 +1,22 @@
+{
+  "name": "the-rend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic renderer and simulation scaffold",
+  "scripts": {
+    "gofly:wasm:build": "cd engine/go && GOOS=js GOARCH=wasm go build -o ../../renderer/app/drone.wasm ./cmd/gofly-wasm && GOROOT=$(go env GOROOT) && (cp \"$GOROOT/lib/wasm/wasm_exec.js\" ../../renderer/app/wasm_exec.js 2>/dev/null || cp \"$GOROOT/misc/wasm/wasm_exec.js\" ../../renderer/app/wasm_exec.js)",
+    "gofly:wasm:rebuild": "npm run gofly:wasm:build",
+    "trace:emit": "node engine/src/emit-trace.js",
+    "trace:emit:go": "cd engine/go && go run ./cmd/trace-emitter --out=../artifacts",
+    "trace:emit:go:validated": "npm run trace:emit:go && npm run trace:validate",
+    "trace:validate": "node engine/src/validate-artifacts.js",
+    "check:determinism": "node engine/src/check-determinism.js",
+    "benchmark:lensing": "node engine/src/benchmark-lensing.js",
+    "renderer:serve": "node renderer/server/server.js",
+    "simulation:3d:native": "cd engine/go && go run ./cmd/g3n-rend/main.go",
+    "simulation:api": "cd engine/go && go run ./cmd/sim-api/main.go",
+    "simulation:3d:godot": "godot --path renderer/godot",
+    "check:all": "npm run trace:emit && npm run trace:validate && npm run check:determinism && npm run benchmark:lensing"
+  }
+}

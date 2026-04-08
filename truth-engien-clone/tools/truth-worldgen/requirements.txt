@@ -1,0 +1,5 @@
+# Optional dependencies for remote API integration and local image processing extensions.
+# The current implementation works with the Python standard library only.
+requests>=2.32.0
+numpy>=2.0.0
+pillow>=11.0.0

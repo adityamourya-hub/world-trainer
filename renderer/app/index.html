@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THE REND — SOVEREIGN COLLAPSE CHAMBER</title>
+    <link rel="stylesheet" href="/soliddark.css" />
+</head>
+<body>
+    <div id="app"></div>
+
+    <div class="sovereign-hud">
+        <header class="top-header">
+            <div class="identity-cluster">
+                <div class="logo-sovereign">THE REND <span class="version">v0.8.8</span></div>
+                <div class="resonance-status"><span class="status-ring"></span> COHERENCE: 0.9982</div>
+            </div>
+            <div class="telemetry-compact">
+                <div class="pill-label">LATENCY</div>
+                <div class="pill-value">4.2ms</div>
+            </div>
+        </header>
+
+        <section class="hud-cluster">
+            <div class="pill-sovereign">
+                <span class="pill-label">FRAME</span>
+                <span id="framePill" class="pill-value">0000</span>
+            </div>
+            <div class="pill-sovereign">
+                <span class="pill-label">DETERMINISM</span>
+                <span id="parityPill" class="pill-value">100.00%</span>
+            </div>
+            <div class="pill-sovereign">
+                <span class="pill-label">E_HAL</span>
+                <span id="ehalPill" class="pill-value">0.884</span>
+            </div>
+        </section>
+
+        <aside class="entropy-panel">
+            <div class="panel-label">Telemetry Waterfall</div>
+            <!-- Three.js will inject additional canvas or we use the main one -->
+        </aside>
+
+        <main id="goku-logs" class="neuronal-feed"></main>
+
+        <nav class="control-deck">
+            <button id="toggleArena" class="btn-sovereign"><span class="key">A</span> ARENA_MODE</button>
+            <button id="toggleGhosts" class="btn-sovereign"><span class="key">G</span> IMAGINATION</button>
+            <button id="auditKernel" class="btn-sovereign"><span class="key">K</span> KERNEL_AUDIT</button>
+        </nav>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+</body>
+</html>

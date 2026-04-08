@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "world-metadata-v1.schema.json",
+  "title": "World Metadata Contract v1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "world_id",
+    "prompt",
+    "seed",
+    "mode",
+    "boundary_controls",
+    "topological_holographic_postprocess",
+    "physics_bake",
+    "generated_at"
+  ],
+  "properties": {
+    "world_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "mode": {
+      "type": "string",
+      "minLength": 1
+    },
+    "boundary_controls": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "lensing_strength",
+        "topological_voids",
+        "field_excitation"
+      ],
+      "properties": {
+        "lensing_strength": {
+          "type": "number"
+        },
+        "topological_voids": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "field_excitation": {
+          "type": "number"
+        }
+      }
+    },
+    "topological_holographic_postprocess": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "signature",
+        "betti_numbers"
+      ],
+      "properties": {
+        "signature": {
+          "type": "string",
+          "minLength": 1
+        },
+        "betti_numbers": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "b0",
+            "b1",
+            "b2"
+          ],
+          "properties": {
+            "b0": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "b1": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "b2": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "physics_bake": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "generated_at": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

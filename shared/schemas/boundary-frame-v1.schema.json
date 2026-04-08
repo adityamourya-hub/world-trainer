@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "boundary-frame-v1.schema.json",
+  "title": "BoundaryFrame Contract v1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "version",
+    "worldSeed",
+    "frameNumber",
+    "entities",
+    "topologySignature",
+    "checksum"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "worldSeed": {
+      "type": "integer"
+    },
+    "frameNumber": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BoundaryEntity"
+      }
+    },
+    "energyFieldGridRef": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "topologySignature": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checksum": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "Vec3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        }
+      }
+    },
+    "BoundaryEntity": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "kind",
+        "position"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "velocity": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "energy": {
+          "type": "number"
+        },
+        "topologyTag": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
