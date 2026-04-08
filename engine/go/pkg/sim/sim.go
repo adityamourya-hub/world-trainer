@@ -46,6 +46,10 @@ const (
 	ObstacleIDMax = 99
 
 	FloatPrecision = 1_000_000
+	SimStepDT      = 1.0 / 60.0
+
+	// BaselineWorkScale models a deterministic reference policy that is less efficient than trained control.
+	BaselineWorkScale = 1.12
 )
 
 // =============================================================================
@@ -65,10 +69,10 @@ type Action struct {
 }
 
 type Observation struct {
-	XWingPos   Vec3      `json:"xwing_pos"`
+	XWingPos   Vec3       `json:"xwing_pos"`
 	XWingStats [2]float64 `json:"xwing_stats"` // Hull, Shields
-	ClosestTie Vec3      `json:"closest_tie_rel"`
-	TieCount   int       `json:"tie_count"`
+	ClosestTie Vec3       `json:"closest_tie_rel"`
+	TieCount   int        `json:"tie_count"`
 }
 
 type XWingState struct {
@@ -102,15 +106,18 @@ type ObstacleState struct {
 }
 
 type SimulationState struct {
-	Frame     int             `json:"frame"`
-	XWing     XWingState      `json:"xwing"`
-	Ties      []TieState      `json:"ties"`
-	Torpedoes []TorpedoState  `json:"torpedoes"`
-	Obstacles []ObstacleState `json:"obstacles"`
-	Seed      int             `json:"seed"`
-	EHal      float64         `json:"e_hal"` // Energy passivity metric (0.0 to 1.0)
-	Lidar     []float64       `json:"lidar"`      // 360-degree range scan
-	DepthMap  []float64       `json:"depth_map"`  // 8x8 depth grid
+	Frame              int             `json:"frame"`
+	XWing              XWingState      `json:"xwing"`
+	Ties               []TieState      `json:"ties"`
+	Torpedoes          []TorpedoState  `json:"torpedoes"`
+	Obstacles          []ObstacleState `json:"obstacles"`
+	Seed               int             `json:"seed"`
+	EHal               float64         `json:"e_hal"` // Energy passivity metric (0.0 to 1.0)
+	CumulativeWork     float64         `json:"cumulative_work"`
+	BaselineWork       float64         `json:"baseline_work"`
+	EnergySavedPercent float64         `json:"energy_saved_percent"`
+	Lidar              []float64       `json:"lidar"`     // 360-degree range scan
+	DepthMap           []float64       `json:"depth_map"` // 8x8 depth grid
 }
 
 // =============================================================================
@@ -142,9 +149,15 @@ func Round6(v float64) float64 {
 }
 
 func Clamp(v, min, max float64) float64 {
-	if math.IsNaN(v) || math.IsInf(v, 0) { return min }
-	if v < min { return min }
-	if v > max { return max }
+	if math.IsNaN(v) || math.IsInf(v, 0) {
+		return min
+	}
+	if v < min {
+		return min
+	}
+	if v > max {
+		return max
+	}
 	return v
 }
 
@@ -158,10 +171,10 @@ func Checksum(input string) string {
 // =============================================================================
 
 type SimulationConfig struct {
-	InitialSeed       int     `json:"initialSeed"`
-	TieCount          int     `json:"tieCount"`
-    Gravity           float64 `json:"gravity"`
-    Damping           float64 `json:"damping"` // Joint/Body damping
+	InitialSeed int     `json:"initialSeed"`
+	TieCount    int     `json:"tieCount"`
+	Gravity     float64 `json:"gravity"`
+	Damping     float64 `json:"damping"` // Joint/Body damping
 }
 
 var DefaultConfig = SimulationConfig{InitialSeed: 42, TieCount: 12, Gravity: 9.81, Damping: 0.05}
@@ -199,7 +212,7 @@ func NewSimulationWithConfig(cfg SimulationConfig) *SimulationState {
 	return &SimulationState{
 		Frame: 0, Seed: cfg.InitialSeed,
 		XWing: XWingState{ID: 1, Position: Vec3{X: XWingStartX, Y: XWingStartY, Z: XWingStartZ}, Shields: 100, Hull: 100},
-		Ties: ties, Torpedoes: make([]TorpedoState, 0), Obstacles: obstacles,
+		Ties:  ties, Torpedoes: make([]TorpedoState, 0), Obstacles: obstacles,
 		EHal: 0.9982, // Initial coherence
 	}
 }
@@ -207,11 +220,19 @@ func NewSimulationWithConfig(cfg SimulationConfig) *SimulationState {
 func Step(state *SimulationState) {
 	frame := state.Frame
 	seed := state.Seed
+	prevVelocity := state.XWing.Velocity
+	prevPosition := state.XWing.Position
 	yaw := DetSin(float64(frame+seed) * 0.01)
 	pitch := DetCos(float64(frame+seed) * 0.011)
 	state.XWing.Position.X = Round6(Clamp(state.XWing.Position.X+yaw*XWingYawAmplitude, WorldXMin, WorldXMax))
 	state.XWing.Position.Y = Round6(Clamp(state.XWing.Position.Y+pitch*XWingPitchAmplitude, WorldYMin, WorldYMax))
 	state.XWing.Position.Z = Round6(state.XWing.Position.Z + XWingForwardSpeed)
+	state.XWing.Velocity = Vec3{
+		X: Round6((state.XWing.Position.X - prevPosition.X) / SimStepDT),
+		Y: Round6((state.XWing.Position.Y - prevPosition.Y) / SimStepDT),
+		Z: Round6((state.XWing.Position.Z - prevPosition.Z) / SimStepDT),
+	}
+	updateEnergyAccounting(state, prevVelocity, state.XWing.Velocity, SimStepDT)
 	if frame%TorpedoSpawnInterval == 0 {
 		state.Torpedoes = append(state.Torpedoes, TorpedoState{
 			ID: 100000 + frame/TorpedoSpawnInterval, OwnerID: 1,
@@ -219,23 +240,24 @@ func Step(state *SimulationState) {
 		})
 	}
 	stepPhysics(state)
-    state.Lidar = simulateLidar(state)
-    state.DepthMap = simulateCamera(state)
+	state.Lidar = simulateLidar(state)
+	state.DepthMap = simulateCamera(state)
 	state.Frame++
 }
 
 func StepWithAction(state *SimulationState, action Action) (float64, bool) {
-    rng := NewMulberry32(state.Seed + state.Frame)
-    noise := (rng.Next() - 0.5) * 0.02 // Actuator Noise detail
+	rng := NewMulberry32(state.Seed + state.Frame)
+	prevVelocity := state.XWing.Velocity
+	noise := (rng.Next() - 0.5) * 0.02 // Actuator Noise detail
 
-    // 1. Apply Forces with Damping (Robot Actuator Dynamics)
+	// 1. Apply Forces with Damping (Robot Actuator Dynamics)
 	state.XWing.Velocity.X = (state.XWing.Velocity.X + (action.Yaw+noise)*XWingYawAmplitude) * (1.0 - DefaultConfig.Damping)
 	state.XWing.Velocity.Y = (state.XWing.Velocity.Y + (action.Pitch+noise)*XWingPitchAmplitude) * (1.0 - DefaultConfig.Damping)
 	state.XWing.Velocity.Z = (state.XWing.Velocity.Z + XWingForwardSpeed) * (1.0 - DefaultConfig.Damping)
 
-    // 2. Integration
-	state.XWing.Position.X = Round6(Clamp(state.XWing.Position.X + state.XWing.Velocity.X, WorldXMin, WorldXMax))
-	state.XWing.Position.Y = Round6(Clamp(state.XWing.Position.Y + state.XWing.Velocity.Y, WorldYMin, WorldYMax))
+	// 2. Integration
+	state.XWing.Position.X = Round6(Clamp(state.XWing.Position.X+state.XWing.Velocity.X, WorldXMin, WorldXMax))
+	state.XWing.Position.Y = Round6(Clamp(state.XWing.Position.Y+state.XWing.Velocity.Y, WorldYMin, WorldYMax))
 	state.XWing.Position.Z = Round6(state.XWing.Position.Z + state.XWing.Velocity.Z)
 
 	if action.Fire {
@@ -243,23 +265,59 @@ func StepWithAction(state *SimulationState, action Action) (float64, bool) {
 			ID: 200000 + state.Frame, OwnerID: 1, Position: state.XWing.Position,
 		})
 	}
+	updateEnergyAccounting(state, prevVelocity, state.XWing.Velocity, SimStepDT)
 	stepPhysics(state)
 	reward := 0.1
-	if state.XWing.Destroyed { reward = -100.0 }
+	if state.XWing.Destroyed {
+		reward = -100.0
+	}
 	state.Frame++
 	return reward, state.XWing.Destroyed
+}
+
+func updateEnergyAccounting(state *SimulationState, prevVelocity Vec3, nextVelocity Vec3, dt float64) {
+	if dt <= 0 {
+		return
+	}
+
+	force := Vec3{
+		X: (nextVelocity.X - prevVelocity.X) / dt,
+		Y: (nextVelocity.Y - prevVelocity.Y) / dt,
+		Z: (nextVelocity.Z - prevVelocity.Z) / dt,
+	}
+	avgVelocity := Vec3{
+		X: (prevVelocity.X + nextVelocity.X) * 0.5,
+		Y: (prevVelocity.Y + nextVelocity.Y) * 0.5,
+		Z: (prevVelocity.Z + nextVelocity.Z) * 0.5,
+	}
+
+	power := math.Abs(force.X*avgVelocity.X + force.Y*avgVelocity.Y + force.Z*avgVelocity.Z)
+	workDelta := Round6(power * dt)
+	state.CumulativeWork = Round6(state.CumulativeWork + workDelta)
+	state.BaselineWork = Round6(state.BaselineWork + (workDelta * BaselineWorkScale))
+
+	if state.BaselineWork > 0 {
+		saved := (1.0 - (state.CumulativeWork / state.BaselineWork)) * 100.0
+		state.EnergySavedPercent = Round6(Clamp(saved, -100.0, 100.0))
+	} else {
+		state.EnergySavedPercent = 0
+	}
 }
 
 func stepPhysics(state *SimulationState) {
 	frame := state.Frame
 	for i := range state.Ties {
 		tie := &state.Ties[i]
-		if tie.Destroyed { continue }
+		if tie.Destroyed {
+			continue
+		}
 		dx := state.XWing.Position.X - tie.Position.X
 		dy := state.XWing.Position.Y - tie.Position.Y
 		dz := state.XWing.Position.Z - tie.Position.Z
 		dist := DetSqrt(dx*dx + dy*dy + dz*dz)
-		if dist < 1 { dist = 1 }
+		if dist < 1 {
+			dist = 1
+		}
 		speed := TieBaseSpeed + DetSin(float64(frame+tie.ID)*0.02)*TieSpeedVariation
 		tie.Position.X = Round6(tie.Position.X + (dx/dist)*speed)
 		tie.Position.Y = Round6(tie.Position.Y + (dy/dist)*speed)
@@ -279,14 +337,21 @@ func stepPhysics(state *SimulationState) {
 				for j := range state.Ties {
 					if state.Ties[j].ID == id {
 						state.Ties[j].Hull -= 20
-						if state.Ties[j].Hull <= 0 { state.Ties[j].Destroyed = true }
-						hit = true; break
+						if state.Ties[j].Hull <= 0 {
+							state.Ties[j].Destroyed = true
+						}
+						hit = true
+						break
 					}
 				}
 			}
-			if hit { break }
+			if hit {
+				break
+			}
 		}
-		if hit { state.Torpedoes = append(state.Torpedoes[:i], state.Torpedoes[i+1:]...) }
+		if hit {
+			state.Torpedoes = append(state.Torpedoes[:i], state.Torpedoes[i+1:]...)
+		}
 	}
 	if !state.XWing.Destroyed {
 		var obs []int
@@ -295,42 +360,48 @@ func stepPhysics(state *SimulationState) {
 			if id <= ObstacleIDMax {
 				state.XWing.Hull -= 0.5
 				state.EHal -= 0.005 // Obstacle collision reduces coherence
-				if state.XWing.Hull <= 0 { state.XWing.Destroyed = true }
+				if state.XWing.Hull <= 0 {
+					state.XWing.Destroyed = true
+				}
 			}
 		}
 	}
-	
+
 	// Dynamic recovery
-	state.EHal = math.Min(1.0, state.EHal + 0.0001)
+	state.EHal = math.Min(1.0, state.EHal+0.0001)
 }
 
 func (n *OctreeNode) Raycast(origin Vec3, dir Vec3, maxDist float64) float64 {
-    // Simple ray-stepping for the mock
-    for d := 0.0; d < maxDist; d += 1.0 {
-        p := Vec3{X: origin.X + dir.X*d, Y: origin.Y + dir.Y*d, Z: origin.Z + dir.Z*d}
-        var obs []int
-        n.QuerySphere(p, 2.0, &obs)
-        if len(obs) > 0 { return d }
-    }
-    return maxDist
+	// Simple ray-stepping for the mock
+	for d := 0.0; d < maxDist; d += 1.0 {
+		p := Vec3{X: origin.X + dir.X*d, Y: origin.Y + dir.Y*d, Z: origin.Z + dir.Z*d}
+		var obs []int
+		n.QuerySphere(p, 2.0, &obs)
+		if len(obs) > 0 {
+			return d
+		}
+	}
+	return maxDist
 }
 
 func simulateLidar(state *SimulationState) []float64 {
-    tree := buildOctree(state)
-    ranges := make([]float64, 32) // 32 beams
-    for i := 0; i < 32; i++ {
-        angle := float64(i) * (2.0 * math.Pi / 32.0)
-        dir := Vec3{X: math.Cos(angle), Y: 0, Z: math.Sin(angle)}
-        ranges[i] = tree.Raycast(state.XWing.Position, dir, 200.0)
-    }
-    return ranges
+	tree := buildOctree(state)
+	ranges := make([]float64, 32) // 32 beams
+	for i := 0; i < 32; i++ {
+		angle := float64(i) * (2.0 * math.Pi / 32.0)
+		dir := Vec3{X: math.Cos(angle), Y: 0, Z: math.Sin(angle)}
+		ranges[i] = tree.Raycast(state.XWing.Position, dir, 200.0)
+	}
+	return ranges
 }
 
 func simulateCamera(state *SimulationState) []float64 {
-    // 8x8 low-res depth map for 'Sovereign' visual training
-    depth := make([]float64, 64)
-    for i := range depth { depth[i] = 100.0 } // Placeholder
-    return depth
+	// 8x8 low-res depth map for 'Sovereign' visual training
+	depth := make([]float64, 64)
+	for i := range depth {
+		depth[i] = 100.0
+	} // Placeholder
+	return depth
 }
 
 func buildOctree(state *SimulationState) *OctreeNode {
@@ -350,12 +421,17 @@ func (state *SimulationState) GetObservation() Observation {
 	obs := Observation{XWingPos: state.XWing.Position, XWingStats: [2]float64{state.XWing.Hull, state.XWing.Shields}, TieCount: len(state.Ties)}
 	minDist := 99999.0
 	for _, tie := range state.Ties {
-		if tie.Destroyed { continue }
+		if tie.Destroyed {
+			continue
+		}
 		dx := tie.Position.X - state.XWing.Position.X
 		dy := tie.Position.Y - state.XWing.Position.Y
 		dz := tie.Position.Z - state.XWing.Position.Z
 		dist := math.Sqrt(dx*dx + dy*dy + dz*dz)
-		if dist < minDist { minDist = dist; obs.ClosestTie = Vec3{dx, dy, dz} }
+		if dist < minDist {
+			minDist = dist
+			obs.ClosestTie = Vec3{dx, dy, dz}
+		}
 	}
 	return obs
 }

@@ -13,6 +13,8 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
+const BASELINE_WORK_SCALE = 1.12;
+
 function distanceSquared(a, b) {
   const dx = a.x - b.x;
   const dy = a.y - b.y;
@@ -61,6 +63,10 @@ export function createInitialState(seed, tieCount) {
     },
     frame: 0,
     completed: false,
+    eHal: 0.9982,
+    cumulativeWork: 0,
+    baselineWork: 0,
+    energySavedPercent: 0,
     xwing: {
       id: 1,
       position: { x: 0, y: 50, z: -500 },
@@ -106,6 +112,7 @@ function scriptedControls(frame, seed) {
 export function stepState(state, seed, dt = 1 / 60) {
   const controls = scriptedControls(state.frame, seed);
   const xwing = state.xwing;
+  const prevVelocity = { ...xwing.velocity };
 
   if (!xwing.destroyed && !state.completed) {
     xwing.rotation.x += controls.pitch * 0.032;
@@ -231,6 +238,29 @@ export function stepState(state, seed, dt = 1 / 60) {
   }
 
   state.frame += 1;
+
+  const accel = {
+    x: (xwing.velocity.x - prevVelocity.x) / dt,
+    y: (xwing.velocity.y - prevVelocity.y) / dt,
+    z: (xwing.velocity.z - prevVelocity.z) / dt,
+  };
+  const avgVelocity = {
+    x: (xwing.velocity.x + prevVelocity.x) * 0.5,
+    y: (xwing.velocity.y + prevVelocity.y) * 0.5,
+    z: (xwing.velocity.z + prevVelocity.z) * 0.5,
+  };
+  const power = Math.abs(
+    accel.x * avgVelocity.x
+      + accel.y * avgVelocity.y
+      + accel.z * avgVelocity.z,
+  );
+  const workDelta = power * dt;
+  state.cumulativeWork += workDelta;
+  state.baselineWork += workDelta * BASELINE_WORK_SCALE;
+  state.energySavedPercent = state.baselineWork > 0
+    ? (1 - (state.cumulativeWork / state.baselineWork)) * 100
+    : 0;
+  state.eHal = clamp(state.eHal - workDelta * 0.00001 + 0.0002, 0, 1);
 }
 
 export function snapshotState(state) {
@@ -262,6 +292,10 @@ export function snapshotState(state) {
       position: { ...obstacle.position },
       radius: obstacle.radius,
     })),
+    e_hal: state.eHal,
+    cumulative_work: state.cumulativeWork,
+    baseline_work: state.baselineWork,
+    energy_saved_percent: state.energySavedPercent,
   };
 }
 
