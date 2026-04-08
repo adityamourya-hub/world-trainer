@@ -93,11 +93,13 @@ _last_cert = cert_service.create_certificate(result, telemetry, manifest)
 cert_popup.present(_last_cert)
 
 func _update_telemetry_ui(telemetry: Dictionary) -> void:
-auditor_status.text = "AuditorLens • E_hal %.3f • %s" % [telemetry.e_hal, ("PASS" if telemetry.passive else "WARN")]
-if ehal_graph.material:
-ehal_graph.material.set_shader_parameter("value", telemetry.get("e_hal", 0.0))
-if horizon_overlay.material:
-horizon_overlay.material.set_shader_parameter("coherence", telemetry.get("coherence", 0.0))
+	var e_hal := telemetry.get("e_hal", 0.0)
+	var passive := telemetry.get("passive", false)
+	auditor_status.text = "AuditorLens • E_hal %.3f • %s" % [e_hal, ("PASS" if passive else "WARN")]
+	if ehal_graph.material:
+		ehal_graph.material.set_shader_parameter("value", e_hal)
+	if horizon_overlay.material:
+		horizon_overlay.material.set_shader_parameter("coherence", telemetry.get("coherence", 0.0))
 
 func _on_export_certificate_pressed() -> void:
 if _last_cert.is_empty():
