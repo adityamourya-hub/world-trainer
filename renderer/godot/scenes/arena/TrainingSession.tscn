@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/TrainingSession.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/services/LLMPlannerService.gd" id="2_llm"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/arena/DemonstrateMode.tscn" id="9_demo"]
 [ext_resource type="Shader" path="res://shaders/EHalGraphUI.gdshader" id="10_ehal"]
 [ext_resource type="Shader" path="res://shaders/ImaginationHorizonUI.gdshader" id="11_horizon"]
+[ext_resource type="Shader" path="res://shaders/EnergySavedSparklineUI.gdshader" id="12_energy"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ehal"]
 shader = ExtResource("10_ehal")
@@ -19,6 +20,12 @@ shader_parameter/value = 0.95
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_horizon"]
 shader = ExtResource("11_horizon")
 shader_parameter/coherence = 0.98
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_energy"]
+shader = ExtResource("12_energy")
+shader_parameter/value = 0.5
+shader_parameter/trained_ratio = 1.0
+shader_parameter/baseline_ratio = 1.0
 
 [node name="TrainingSession" type="Node"]
 script = ExtResource("1_script")
@@ -75,6 +82,20 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 80)
 material = SubResource("ShaderMaterial_ehal")
 color = Color(0.02, 0.08, 0.05, 1)
+
+[node name="EnergySaved" type="Label" parent="HUD/Telemetry/VBox"]
+layout_mode = 2
+text = "Energy Saved: 0.0%"
+
+[node name="EnergyComparison" type="Label" parent="HUD/Telemetry/VBox"]
+layout_mode = 2
+text = "Trained 0.00 J  |  Baseline 0.00 J"
+
+[node name="EnergyGraph" type="ColorRect" parent="HUD/Telemetry/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 80)
+material = SubResource("ShaderMaterial_energy")
+color = Color(0.02, 0.05, 0.05, 1)
 
 [node name="ExportCert" type="Button" parent="HUD/Telemetry/VBox"]
 layout_mode = 2

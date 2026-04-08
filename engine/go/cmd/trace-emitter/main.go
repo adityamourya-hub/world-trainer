@@ -14,14 +14,17 @@ import (
 )
 
 type TraceFrame struct {
-	Frame           int                `json:"frame"`
-	XWing           sim.XWingState     `json:"xwing"`
-	Ties            []sim.TieState     `json:"ties"`
-	Torpedoes       []sim.TorpedoState `json:"torpedoes"`
-	Obstacles       []sim.ObstacleState `json:"obstacles"`
-	FrameChecksum   string             `json:"frameChecksum"`
-	RollingChecksum string             `json:"rollingChecksum"`
-	EHal            float64            `json:"e_hal"`
+	Frame              int                 `json:"frame"`
+	XWing              sim.XWingState      `json:"xwing"`
+	Ties               []sim.TieState      `json:"ties"`
+	Torpedoes          []sim.TorpedoState  `json:"torpedoes"`
+	Obstacles          []sim.ObstacleState `json:"obstacles"`
+	FrameChecksum      string              `json:"frameChecksum"`
+	RollingChecksum    string              `json:"rollingChecksum"`
+	EHal               float64             `json:"e_hal"`
+	CumulativeWork     float64             `json:"cumulative_work"`
+	BaselineWork       float64             `json:"baseline_work"`
+	EnergySavedPercent float64             `json:"energy_saved_percent"`
 }
 
 type TracePayload struct {
@@ -76,14 +79,17 @@ func buildTrace(seed int, frames int, tieCount int) TracePayload {
 		rolling = sim.Checksum(rolling + ":" + frameChecksum)
 
 		trace = append(trace, TraceFrame{
-			Frame:           state.Frame,
-			XWing:           state.XWing,
-			Ties:            state.Ties,
-			Torpedoes:       state.Torpedoes,
-			Obstacles:       state.Obstacles,
-			FrameChecksum:   frameChecksum,
-			RollingChecksum: rolling,
-			EHal:            state.EHal,
+			Frame:              state.Frame,
+			XWing:              state.XWing,
+			Ties:               state.Ties,
+			Torpedoes:          state.Torpedoes,
+			Obstacles:          state.Obstacles,
+			FrameChecksum:      frameChecksum,
+			RollingChecksum:    rolling,
+			EHal:               state.EHal,
+			CumulativeWork:     state.CumulativeWork,
+			BaselineWork:       state.BaselineWork,
+			EnergySavedPercent: state.EnergySavedPercent,
 		})
 	}
 
@@ -115,9 +121,15 @@ func main() {
 	out := flag.String("out", filepath.Join("engine", "artifacts"), "output directory")
 	flag.Parse()
 
-	if *seed < 1 { *seed = 1 }
-	if *frames < 1 { *frames = 1 }
-	if *ties < 1 { *ties = 1 }
+	if *seed < 1 {
+		*seed = 1
+	}
+	if *frames < 1 {
+		*frames = 1
+	}
+	if *ties < 1 {
+		*ties = 1
+	}
 
 	if err := os.MkdirAll(*out, 0o755); err != nil {
 		fmt.Fprintf(os.Stderr, "failed to create out dir: %v\n", err)
