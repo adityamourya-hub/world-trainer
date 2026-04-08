@@ -41,7 +41,7 @@ if _elapsed >= max_seconds:
 stop_recording()
 return
 
-var tick := 1.0 / max(capture_hz, 1.0)
+	var tick := 1.0 / maxf(capture_hz, 1.0)
 if _capture_accumulator < tick:
 return
 _capture_accumulator = 0.0
