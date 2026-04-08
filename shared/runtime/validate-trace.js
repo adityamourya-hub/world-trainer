@@ -57,6 +57,19 @@ function validateFrame(frame, index, errors) {
       errors.push(`${obBase}.radius must be a non-negative number`);
     }
   }
+
+  if (frame.e_hal !== undefined && !isFiniteNumber(frame.e_hal)) {
+    errors.push(`${base}.e_hal must be a number when provided`);
+  }
+  if (frame.cumulative_work !== undefined && !isFiniteNumber(frame.cumulative_work)) {
+    errors.push(`${base}.cumulative_work must be a number when provided`);
+  }
+  if (frame.baseline_work !== undefined && !isFiniteNumber(frame.baseline_work)) {
+    errors.push(`${base}.baseline_work must be a number when provided`);
+  }
+  if (frame.energy_saved_percent !== undefined && !isFiniteNumber(frame.energy_saved_percent)) {
+    errors.push(`${base}.energy_saved_percent must be a number when provided`);
+  }
 }
 
 export function validateTracePayload(payload) {

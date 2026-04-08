@@ -186,6 +186,20 @@
           "items": {
             "$ref": "#/$defs/ObstacleState"
           }
+        },
+        "e_hal": {
+          "type": "number"
+        },
+        "cumulative_work": {
+          "type": "number",
+          "minimum": 0
+        },
+        "baseline_work": {
+          "type": "number",
+          "minimum": 0
+        },
+        "energy_saved_percent": {
+          "type": "number"
         }
       }
     }
