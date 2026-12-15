@@ -1,5 +1,10 @@
 # world-trainer: Truth Engine & The Rend
 
+<!-- portfolio-context -->
+**Research track — Verification.** Deterministic simulation, replay and cross-runtime consistency for reproducible engineering experiments. [Research index](https://github.com/adityamourya-hub).
+<!-- /portfolio-context -->
+
+
 A deterministic simulation and rendering stack: the same seed and inputs always give the same
 frames, every frame is hashed into a chain, hashes can be HMAC-signed, and a TypeScript runtime is
 checked frame by frame against a Go physics bridge. The renderer only draws simulation state; it
